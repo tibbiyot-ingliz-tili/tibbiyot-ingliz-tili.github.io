@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>§ 1.1. The skin. Listening</title>
 <style>
 :root{--d:#C5E0B3;--l:#E2EFD9;--k:#111}
@@ -24,6 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2b6cb0;outline-offse
 .pl input{width:100%;height:32px;accent-color:#3c7a2f;margin:8px 0 10px}
 footer{margin-top:26px;border-top:1.5px solid var(--k);padding-top:10px;font-size:.8em;text-align:center}
 .list a{display:block;color:var(--k);background:var(--l);border:1.5px solid var(--k);padding:12px 14px;margin:0 0 10px;text-decoration:none} .list a:hover{background:var(--d)}
+.r .mp{flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:var(--k);background:#fff;border:1.5px solid var(--k);padding:0 14px;text-decoration:none} .msg{margin:8px 0 0;font-size:.85em;color:#9A1B1B} .msg:empty{display:none} .help{font-size:.85em;text-align:left;background:#fff;border-left:4px solid var(--d);padding:4px 0 4px 12px;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -33,21 +35,22 @@ footer{margin-top:26px;border-top:1.5px solid var(--k);padding-top:10px;font-siz
 <p>Do Exercises 2 and 3 in your book.</p>
 <p class="uz">Kitobdagi 2- va 3-maşqlarni bajaring.</p>
 <div id="players"></div>
+<p class="help uz">Ovoz eşitilmasa, telefon ovozini balandlating. Bölmasa, MP3 tugmasini bosing.</p>
 <footer>S.S. Soleyeva. Tibbiyotda xorijiy til (ingliz tili). Ovoz kompyuterda yaratilgan.</footer>
 </main>
 <script>
 const DATA=['1.mp3', '2.mp3', '3.mp3'];
 const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.append(...c);return e;};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'), all=[];
-DATA.forEach((d,i)=>{const n=i+1,a=new Audio(d); a.preload='metadata'; all.push(a);
+DATA.forEach((d,i)=>{const n=i+1,u=d+'?v=2',a=el('audio',{src:u,preload:'metadata',playsinline:''}),m=el('p',{class:'msg',role:'status'}); a.volume=1; a.muted=false; all.push(a); const say=x=>{m.textContent=x;};
  const p=el('button',{class:'play','aria-label':'Play dialogue '+n},'Play'), s=el('button',{'aria-pressed':'false','aria-label':'Slow, dialogue '+n},'Slow'), r=el('input',{type:'range',min:0,max:1000,value:0,'aria-label':'Position in dialogue '+n}), t=el('span',{class:'tm'},'0:00');
- p.onclick=()=>{if(a.paused){all.forEach(x=>x!==a&&x.pause()); const q=a.play(); if(q)q.catch(()=>{p.textContent='Play';});}else a.pause();};
+ p.onclick=()=>{if(a.paused){all.forEach(x=>x!==a&&x.pause()); say(''); const q=a.play(); if(q)q.catch(()=>{p.textContent='Play'; say('Ovoz boşlanmadi. Yana bir marta Play yoki MP3 tugmasini bosing.');});}else a.pause();};
  s.onclick=()=>{const on=s.getAttribute('aria-pressed')!=='true'; s.setAttribute('aria-pressed',on); a.defaultPlaybackRate=a.playbackRate=on?.78:1; a.preservesPitch=true;};
  a.onplay=()=>{p.textContent='Pause'; p.setAttribute('aria-label','Pause dialogue '+n);}; a.onpause=()=>{p.textContent='Play'; p.setAttribute('aria-label','Play dialogue '+n);};
  a.ontimeupdate=a.onloadedmetadata=()=>{if(a.duration){r.value=1000*a.currentTime/a.duration; t.textContent=mmss(a.currentTime)+' / '+mmss(a.duration);}};
- a.onended=()=>{a.currentTime=0;};
+ a.onended=()=>{a.currentTime=0;}; a.onerror=()=>say('Ovoz yuklanmadi. Internetni tekşirib, sahifani yangilang.');
  r.oninput=()=>{if(a.duration)a.currentTime=a.duration*r.value/1000;};
- document.getElementById('players').append(el('section',{class:'pl','aria-label':'Dialogue '+n},el('div',{class:'t'},el('b',{},'Dialogue '+n),t),r,el('div',{class:'r'},p,s)));
+ document.getElementById('players').append(el('section',{class:'pl','aria-label':'Dialogue '+n},el('div',{class:'t'},el('b',{},'Dialogue '+n),t),r,el('div',{class:'r'},p,s,el('a',{class:'mp',href:u,target:'_blank',rel:'noopener','aria-label':'Open the sound file, part '+n},'MP3')),m,a));
 });
 </script>
 </body>
